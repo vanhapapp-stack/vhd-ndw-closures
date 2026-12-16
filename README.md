@@ -1,0 +1,9 @@
+# VHD NDW closures - FIELD053 A8A
+
+Diagnostic pilot only, no route authorization. Sources: https://opendata.ndw.nu/ (NDW; derived by VanHappenDriver, not endorsed by NDW). General open data terms: https://docs.ndw.nu/algemeen/data-gebruiksvoorwaarden/ (CC0 unless otherwise specified). Verify dataset-specific conditions before production redistribution.
+
+The manual workflow reads three public feeds and writes a compact candidate-only ZIP as a temporary Actions artifact. No Android source, graphs, GPS data, credentials, permanent live feed, scheduling or routing integration. No raw feed is uploaded. All records retain routing_authorized=false. Age limits 15 minutes for current feeds and 60 minutes for planning are pilot acceptance thresholds only.
+
+Run manually in Actions -> FIELD053 A8A - NDW diagnostic pilot -> Run workflow. Download the artifact (outer ZIP contains report ZIP). For local or Oracle use: python3 generate.py --out output ; for a historical fixture: python3 generate.py --replay /path/to/verified-capture.zip --out output. Output directory must be new. No external Python dependencies.
+
+Next stages: verify GitHub run; resolve direction/conflict and freshness policy; test a scheduled publication and HTTPS delivery; integrate in DEBUG only, then approve production separately. Schedule target 15 minutes; GitHub does not guarantee punctuality. Do not treat artifact as a reliable runtime endpoint.

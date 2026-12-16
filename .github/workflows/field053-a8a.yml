@@ -1,0 +1,24 @@
+name: FIELD053 A8A - NDW diagnostic pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: field053-a8a
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch and filter public NDW data
+        run: python3 generate.py --out output
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FIELD053_A8A_DLA_CHATGPT
+          path: output/FIELD053_A8A_DLA_CHATGPT.zip
+          if-no-files-found: error
+          retention-days: 7
