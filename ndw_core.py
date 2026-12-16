@@ -235,12 +235,14 @@ def generate(content,meta,at,mode):
             # Never prefer a planning record over a current one based only on ID/version.
             compare=('version','version_time','kind','status','probability','compliance','start','end','active_until','vehicle_types','points','direction_fields')
             overlap.append({'id':r['id'],'planning_version':r['version'],'current':[{'source':n,'version':o['version'],'different_fields':[k for k in compare if r[k]!=o[k]]} for n,o in others]})
-            reasons['current_id_requires_reconciliation']+=1;continue
+            reasons['current_id_retained_for_comparison']+=1
         d=r['direction_fields']; code=d['alertCDirectionCoded']
         label='ALERT_C_PRESENT_REVIEW' if code else 'NO_ALERT_C_DIRECTION_REVIEW'
         direction[label]+=1
         item={k:r[k] for k in fields}
-        item.update(direction_evidence=label,source=FEEDS[-1],routing_authorized=False)
+        item.update(direction_evidence=label,source=FEEDS[-1],routing_authorized=False,
+                    cross_source_overlap=r['id'] in current,
+                    cross_source_conflict=bool(r['id'] in current and any(x['different_fields'] for x in overlap[-1]['current'])))
         candidates.append(item)
     candidates.sort(key=lambda r:r['id'])
     age=stats[FEEDS[-1]]['publication_age_seconds']
