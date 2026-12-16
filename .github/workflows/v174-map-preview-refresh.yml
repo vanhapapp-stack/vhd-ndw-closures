@@ -1,0 +1,25 @@
+name: V174 - DEBUG map preview refresh
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: v174-map-only-preview-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.repository == 'vanhapapp-stack/vhd-ndw-closures' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Refresh isolated map preview (no routing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 v174_map_preview_refresh.py
