@@ -1,6 +1,8 @@
-name: FIELD053 A8A - NDW diagnostic pilot
+name: FIELD053 A8B - NDW diagnostic refresh
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -8,17 +10,24 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.repository == 'vanhapapp-stack/vhd-ndw-closures' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Fetch and filter public NDW data
         run: python3 generate.py --out output
+      - name: Publish validated diagnostic snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 publish_research.py output/FIELD053_A8A_DLA_CHATGPT.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: FIELD053_A8A_DLA_CHATGPT
+          name: FIELD053_A8B_DLA_CHATGPT
           path: output/FIELD053_A8A_DLA_CHATGPT.zip
           if-no-files-found: error
           retention-days: 7
